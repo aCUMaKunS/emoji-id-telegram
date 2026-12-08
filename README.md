@@ -1,30 +1,34 @@
-# Emoji ID · Emoji Generator для Telegram
+![Emoji ID для Telegram](docs/cover.png)
 
-[@emojigetida_bot](https://t.me/emojigetida_bot) возвращает `custom_emoji_id` кастомных эмодзи. Это пригодится, когда нужно подставить ID в свой Telegram-бот, настроить реакцию или узнать данные об эмодзи через Bot API.
+# Emoji ID для Telegram
 
-**[Открыть Emoji ID в Telegram](https://t.me/emojigetida_bot)**
+Python-бот для получения `custom_emoji_id` из сообщения или целого эмодзи-пака. Работает в личном чате по long polling (получает обновления через Bot API) и запускается с токеном вашего бота.
 
-## Как получить ID одного или нескольких эмодзи
+**[Попробовать @emojigetida_bot в Telegram](https://t.me/emojigetida_bot)** · [Запустить свою копию](#запуск) · [Посмотреть код](bot.py) · [Руководство по Emoji Studio](https://emoji.biznessbot.ru/guide/)
 
-1. Откройте бота и нажмите **Старт**.
-2. Отправьте эмодзи из кастомного набора. Можно отправить несколько эмодзи за раз или переслать сообщение, где они уже есть.
-3. Скопируйте нужный ID из ответа. Пример значения из демонстрации проекта:
+## Как пользоваться
+
+| Что отправить | Что придёт в ответ |
+| --- | --- |
+| Один кастомный эмодзи | Одна строка с его ID |
+| Сообщение с несколькими кастомными эмодзи | ID всех эмодзи в порядке сообщения |
+| Ссылка вида `https://t.me/addemoji/PackName` | Список ID всех кастомных эмодзи пака |
+
+1. Откройте [@emojigetida_bot](https://t.me/emojigetida_bot) и нажмите **Старт**.
+2. Вставьте в сообщение эмодзи из Telegram-набора или перешлите сообщение с таким эмодзи.
+3. Скопируйте ID из ответа. Пример значения из демонстрации проекта:
 
    ```text
    5368324170671202286
    ```
 
-У обычных Unicode-эмодзи, например 🙂, поля `custom_emoji_id` нет. Если Telegram прислал картинку или обычный символ, откройте исходный набор и вставьте эмодзи из него.
-
-## Как получить ID всего пака
-
-Откройте эмодзи-пак в Telegram, скопируйте ссылку вида `https://t.me/addemoji/PackName` и отправьте её в чат с ботом. В ответ придёт список идентификаторов. `PackName` здесь означает короткое имя вашего набора.
+Для целого набора нажмите «Поделиться» на странице пака и отправьте ссылку боту. У обычных Unicode-эмодзи поля `custom_emoji_id` нет.
 
 ## Как использовать ID в Bot API
 
-В Bot API кастомный эмодзи внутри текста приходит как сущность типа `custom_emoji` с полем `custom_emoji_id`. Храните ID как строку. Числовой тип `Number` в JavaScript может округлить длинное значение.
+В Bot API кастомный эмодзи внутри текста приходит как сущность типа `custom_emoji`. Храните `custom_emoji_id` как строку. Числовой тип `Number` в JavaScript может округлить длинное значение.
 
-Чтобы по ID получить данные эмодзи, передайте строку в массиве `custom_emoji_ids` методу `getCustomEmojiStickers`:
+Пример тела запроса к `getCustomEmojiStickers`, который возвращает сведения об эмодзи:
 
 ```json
 {
@@ -32,10 +36,54 @@
 }
 ```
 
-Скопируйте свой ID, чтобы запросить данные нужного эмодзи. [Документация `getCustomEmojiStickers`](https://core.telegram.org/bots/api#getcustomemojistickers).
+[Документация `getCustomEmojiStickers`](https://core.telegram.org/bots/api#getcustomemojistickers)
 
-В этом же боте можно открыть Emoji Studio, чтобы сделать свои эмодзи или посмотреть готовые наборы.
+## Запуск
 
-### English
+Python 3.11–3.15. Проверено на Python 3.12. Зависимости: aiogram 3.34.0 и python-dotenv 1.2.4.
 
-Send a Telegram custom emoji, a message containing several custom emojis, or a `t.me/addemoji/PackName` link to get the IDs. Keep each `custom_emoji_id` as a string when passing it to the Bot API. [Open @emojigetida_bot](https://t.me/emojigetida_bot).
+```sh
+git clone https://github.com/aCUMaKunS/emoji-id-telegram.git
+cd emoji-id-telegram
+python -m venv .venv
+```
+
+**Linux / macOS**
+
+```sh
+cp .env.example .env
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+**Windows PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Создайте отдельного бота через [@BotFather](https://t.me/BotFather), впишите его токен после `BOT_TOKEN=` в файле `.env` и запустите:
+
+```sh
+# Linux / macOS
+.venv/bin/python bot.py
+```
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe bot.py
+```
+
+**Безопасность.** Храните токен в `.env` или переменных окружения. Для запуска своей копии используйте отдельный токен, чтобы два процесса не конкурировали за обновления одного бота.
+
+## Тесты
+
+При установленном окружении выполните `python -m unittest discover -s tests -v` его интерпретатором. Тесты проверяют смещения UTF‑16, ссылки на паки, длинные ответы и обработку ошибок Telegram.
+
+В этом репозитории находится самостоятельная версия для получения ID. Чтобы создать свой эмодзи из фото или открыть библиотеку наборов, запустите Emoji Studio в [основном боте](https://t.me/emojigetida_bot).
+
+## English
+
+Send a custom Telegram emoji, a message containing custom emojis, or a `t.me/addemoji/PackName` link to get IDs. To run your own copy, install the pinned dependencies, set `BOT_TOKEN`, then run `python bot.py`. [Try the public bot](https://t.me/emojigetida_bot).
+
+Лицензия [MIT](LICENSE).
